@@ -1,0 +1,26 @@
+# 機密與本機設定
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.pfx
+*.p12
+
+# 作業系統與編輯器暫存
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+~$*
+
+# 產出與暫存
+outputs/
+tmp/
+temp/
+*.log
+__pycache__/
+.venv/
