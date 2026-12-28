@@ -13,8 +13,9 @@ sa-document/                         # 目前本機資料夾，專案名稱為 s
 ├── README.md                        # 專案介紹與使用方式
 ├── AGENTS.md                        # 專案範圍與技能入口
 ├── .gitignore                       # Git 排除規則
-├── requirements/
-│   └── erp/                         # ERP 原始需求
+├── erp/
+│   ├── requirements/                # ERP 原始需求
+│   └── SA/                          # SA、需求整理表及畫面圖片
 └── .agents/
     └── skills/
         ├── sa-requirement-structuring/
@@ -26,6 +27,14 @@ sa-document/                         # 目前本機資料夾，專案名稱為 s
             ├── template.md          # SA 文件範本
             └── example.pdf          # 船務訂艙案例的畫面與排版參考
 ```
+
+## ERP 文件
+
+| 文件 | 用途 |
+|---|---|
+| [採購單維護作業原始需求](erp/requirements/採購單維護作業需求_20261228.md) | 使用者提出的需求來源 |
+| [採購單維護作業 SA v1.0](erp/SA/採購單維護作業_SA_v1.0.md) | 含查詢與編輯畫面的九章 SA 初稿 |
+| [採購單維護作業需求整理](erp/SA/採購單維護作業需求_20261228_需求整理.md) | 需求追蹤、來源及待確認事項 |
 
 ## 開始使用
 
