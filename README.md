@@ -12,7 +12,6 @@ GitHub 儲存庫：[KenLiu0607/sa](https://github.com/KenLiu0607/sa)（私人儲
 sa-document/                         # 目前本機資料夾，專案名稱為 sa
 ├── README.md                        # 專案介紹與使用方式
 ├── AGENTS.md                        # 專案範圍與技能入口
-├── PROJECT_INITIALIZATION.md        # 「初始專案」作業流程
 ├── .gitignore                       # Git 排除規則
 └── .agents/
     └── skills/
@@ -37,7 +36,6 @@ sa-document/                         # 目前本機資料夾，專案名稱為 s
 |---|---|
 | [AGENTS.md](AGENTS.md) | 專案範圍與技能入口 |
 | [.agents/skills/sa-specification/SKILL.md](.agents/skills/sa-specification/SKILL.md) | 完整的 SA 文件製作流程及限制 |
-| [PROJECT_INITIALIZATION.md](PROJECT_INITIALIZATION.md) | 日後執行「初始專案」的步驟 |
 
 ## 驗證方式
 
