@@ -6,7 +6,7 @@
 
 ```text
 專案根目錄/
-├── erp/requirements/    # 原始需求
+├── requirements/erp/    # 原始需求
 ├── sa-document/        # SA PDF 與需求整理表
 ├── .agents/skills/     # 需求整理與 SA 製作技能
 ├── AGENTS.md           # AI 專案協作規範
@@ -15,11 +15,11 @@
 
 ## 如何使用
 
-1. 在 Codex 開啟專案，將需求檔放入 `erp/requirements/`。
+1. 在 Codex 開啟專案，將需求檔放入 `requirements/erp/`。
 2. 告訴 Codex 要處理的需求，例如：
 
 ```text
-請將 erp/requirements/採購單維護作業需求_20261228.md
+請將 requirements/erp/採購單維護作業需求_20261228.md
 製作成 SA，結果放在 sa-document/。
 ```
 
