@@ -2,9 +2,11 @@
 
 ## 專案範圍與技能
 
-本專案保存 SA 文件製作技能、撰寫規範、範本及排版參考，沒有應用程式或自動化測試套件。
+本專案保存需求整理與 SA 文件製作技能、撰寫規範、範本及排版參考，沒有應用程式或自動化測試套件。
 
+- 拆解原始需求、整理可追蹤需求表與待確認事項時，使用 [sa-requirement-normalization 技能](.agents/skills/sa-requirement-normalization/SKILL.md)。
 - 建立、修訂或檢核 SA 文件時，使用 [sa-specification 技能](.agents/skills/sa-specification/SKILL.md)。
+- 未整理的原始需求先經需求整理；已有最新需求表則核對原文後沿用。單純措辭或排版修正不強制重建需求表。
 - SA 製作流程與限制集中維護於技能中；撰寫規範、範本及範例均位於同一技能目錄，不在此重複定義。
 
 ## 專案文件驗證
