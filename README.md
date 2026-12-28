@@ -17,7 +17,7 @@ sa-document/                         # 目前本機資料夾，專案名稱為 s
 │   └── erp/                         # ERP 原始需求
 └── .agents/
     └── skills/
-        ├── sa-requirement-normalization/
+        ├── sa-requirement-structuring/
         │   ├── SKILL.md             # 需求拆解、來源追蹤與待確認事項
         │   └── template.md          # Markdown 需求整理範本
         └── sa-specification/
@@ -30,7 +30,7 @@ sa-document/                         # 目前本機資料夾，專案名稱為 s
 ## 開始使用
 
 1. 在 Codex 中開啟此專案，依 [AGENTS.md](AGENTS.md) 使用對應技能。提供原始需求、既有文件路徑或畫面，以及期望的輸出位置。
-2. 直接交代「請先整理這份需求」時，使用 `$sa-requirement-normalization`，產出 Markdown 需求整理表與待確認清單；原始需求保留不動，不預設另建 JSON。
+2. 直接交代「請先整理這份需求」時，使用 `$sa-requirement-structuring`，產出 Markdown 需求整理表與待確認清單；原始需求保留不動，不預設另建 JSON。
 3. 交代「請依照以下需求製作 SA 文件」時，使用 `$sa-specification`。未整理的需求先經需求整理；已有最新需求表則核對原文後沿用。依已明確內容製作初稿，將尚待確認的規則分開列出，確認後定稿。
 
 需求整理表會保留穩定的 `REQ` 編號、需求類型、整理後需求、來源定位、確認狀態與 SA 對應章節。「原文明確」表示原文清楚陳述；「已確認」須有後續確認依據；有歧義或缺漏則列為「待確認」。只要求需求整理時，不直接產出正式 SA。
@@ -44,7 +44,7 @@ sa-document/                         # 目前本機資料夾，專案名稱為 s
 | 入口 | 用途 |
 |---|---|
 | [AGENTS.md](AGENTS.md) | 專案範圍與技能入口 |
-| [.agents/skills/sa-requirement-normalization/SKILL.md](.agents/skills/sa-requirement-normalization/SKILL.md) | 原始需求拆解、需求追蹤與待確認清單 |
+| [.agents/skills/sa-requirement-structuring/SKILL.md](.agents/skills/sa-requirement-structuring/SKILL.md) | 原始需求拆解、需求追蹤與待確認清單 |
 | [.agents/skills/sa-specification/SKILL.md](.agents/skills/sa-specification/SKILL.md) | 完整的 SA 文件製作流程及限制 |
 
 ## 驗證方式
