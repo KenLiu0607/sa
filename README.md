@@ -33,7 +33,7 @@ sa-document/                         # 目前本機資料夾，專案名稱為 s
 | 文件 | 用途 |
 |---|---|
 | [採購單維護作業原始需求](erp/requirements/採購單維護作業需求_20261228.md) | 使用者提出的需求來源 |
-| [採購單維護作業 SA v1.0](erp/SA/採購單維護作業_SA_v1.0.md) | 含查詢與編輯畫面的九章 SA 初稿 |
+| [採購單維護作業 SA v1.0](erp/SA/採購單維護作業_SA_v1.0.md) | 含查詢與編輯畫面的可編輯 Markdown 初稿；PDF 尚未產出 |
 | [採購單維護作業需求整理](erp/SA/採購單維護作業需求_20261228_需求整理.md) | 需求追蹤、來源及待確認事項 |
 
 ## 開始使用
@@ -44,9 +44,9 @@ sa-document/                         # 目前本機資料夾，專案名稱為 s
 
 需求整理表會保留穩定的 `REQ` 編號、需求類型、整理後需求、來源定位、確認狀態與 SA 對應章節。「原文明確」表示原文清楚陳述；「已確認」須有後續確認依據；有歧義或缺漏則列為「待確認」。只要求需求整理時，不直接產出正式 SA。
 
-簡單的措辭或排版修正不強制重建需求表。SA 未指定格式時，優先產出可編輯的 Markdown；需要 PDF 時，再檢查排版成果。
+簡單的措辭或排版修正不強制重建需求表。建立或修訂 SA 時，最終預設交付經逐頁檢查的 PDF；Markdown 可保留為可編輯來源，不能取代 PDF 交付。使用者明確只要求其他格式時，依其指示執行。原始需求與需求整理表仍可使用 Markdown，不必一律轉成 PDF。
 
-製作流程、規範及範本皆由 skill 集中管理。建立文件前必須讀取 [rules.md](.agents/skills/sa-specification/rules.md) 與 [template.md](.agents/skills/sa-specification/template.md)。[example.pdf](.agents/skills/sa-specification/example.pdf) 僅供畫面與排版參考，案例的表名、作者及業務規則不能直接套用為新需求。
+製作流程、規範及範本皆由 skill 集中管理。建立文件前必須讀取 [rules.md](.agents/skills/sa-specification/rules.md) 與 [template.md](.agents/skills/sa-specification/template.md)，製作 PDF 前也必須檢視 [example.pdf](.agents/skills/sa-specification/example.pdf) 的版面。PDF 預設沿用範例的 A4 直式、頁首頁尾及表格風格；頁數依內容安排。範例只作為版型參考，案例的表名、作者及業務規則不能直接套用為新需求。
 
 ## AI 協作入口
 
@@ -70,4 +70,4 @@ git diff --check
 git diff
 ```
 
-輸出 PDF 時，還要開啟檔案檢查文字、表格、換頁及畫面是否清楚，有無溢出或裁切。
+交付前須將最終 PDF 逐頁轉圖檢視，或使用 PDF 檢視器逐頁檢查，確認文字、表格、換頁、頁首頁尾及畫面清楚，沒有亂碼、溢出或裁切。
