@@ -15,7 +15,7 @@ sa-document/                         # 目前本機資料夾，專案名稱為 s
 ├── .gitignore                       # Git 排除規則
 ├── erp/
 │   ├── requirements/                # ERP 原始需求
-│   └── SA/                          # SA、需求整理表及畫面圖片
+│   └── SA/                          # SA PDF 與需求整理表
 └── .agents/
     └── skills/
         ├── sa-requirement-structuring/
@@ -33,7 +33,7 @@ sa-document/                         # 目前本機資料夾，專案名稱為 s
 | 文件 | 用途 |
 |---|---|
 | [採購單維護作業原始需求](erp/requirements/採購單維護作業需求_20261228.md) | 使用者提出的需求來源 |
-| [採購單維護作業 SA v1.0](erp/SA/採購單維護作業_SA_v1.0.md) | 含查詢與編輯畫面的可編輯 Markdown 初稿；PDF 尚未產出 |
+| [採購單維護作業 SA v1.0](erp/SA/採購單維護作業_SA_v1.0.pdf) | 含直接繪製查詢與編輯畫面的 SA PDF 初稿 |
 | [採購單維護作業需求整理](erp/SA/採購單維護作業需求_20261228_需求整理.md) | 需求追蹤、來源及待確認事項 |
 
 ## 開始使用
@@ -44,7 +44,7 @@ sa-document/                         # 目前本機資料夾，專案名稱為 s
 
 需求整理表會保留穩定的 `REQ` 編號、需求類型、整理後需求、來源定位、確認狀態與 SA 對應章節。「原文明確」表示原文清楚陳述；「已確認」須有後續確認依據；有歧義或缺漏則列為「待確認」。只要求需求整理時，不直接產出正式 SA。
 
-簡單的措辭或排版修正不強制重建需求表。建立或修訂 SA 時，預設流程為「需求結構化 Markdown → 依規範與範例編製 → 經逐頁檢查的 SA PDF」，不要求另建 SA Markdown 或獨立畫面 PNG。需求整理表保存追蹤資訊，PDF 呈現 SA 正文與直接繪製的畫面；驗證用的頁面轉圖只是暫存資料。使用者明確只要求其他格式時，依其指示執行。現有 Markdown 初稿與圖片仍保留，尚未依新流程重新產出 PDF。
+簡單的措辭或排版修正不強制重建需求表。建立或修訂 SA 時，預設流程為「需求結構化 Markdown → 依規範與範例編製 → 經逐頁檢查的 SA PDF」，不要求另建 SA Markdown 或獨立畫面 PNG。需求整理表保存追蹤資訊，PDF 呈現 SA 正文與直接繪製的畫面；驗證用的頁面轉圖只是暫存資料。使用者明確只要求其他格式時，依其指示執行。採購單維護作業已依此流程重新產出 PDF，未決規則列於需求整理表。
 
 製作流程、規範及範本皆由 skill 集中管理。建立文件前必須讀取 [rules.md](.agents/skills/sa-specification/rules.md) 與 [template.md](.agents/skills/sa-specification/template.md)，製作 PDF 前也必須檢視 [example.pdf](.agents/skills/sa-specification/example.pdf) 的版面。PDF 預設沿用範例的 A4 直式、頁首頁尾及表格風格；頁數依內容安排。範例只作為版型參考，案例的表名、作者及業務規則不能直接套用為新需求。
 
