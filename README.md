@@ -16,7 +16,7 @@ sa-document/                         # 目前本機資料夾，專案名稱為 s
 ├── .gitignore                       # Git 排除規則
 └── .agents/
     └── skills/
-        └── sa-document/
+        └── sa-specification/
             ├── SKILL.md             # SA 文件製作流程及限制
             ├── rules.md             # SA 撰寫與檢核規範
             ├── template.md          # SA 文件範本
@@ -25,23 +25,23 @@ sa-document/                         # 目前本機資料夾，專案名稱為 s
 
 ## 開始使用
 
-1. 在 Codex 中開啟此專案，依 [AGENTS.md](AGENTS.md) 使用 [SA 文件技能](.agents/skills/sa-document/SKILL.md)。
-2. 直接說明任務，例如「請依照以下需求製作 SA 文件」，並提供需求、既有文件路徑或畫面，以及期望的輸出位置。也可以在指令中明確加入 `$sa-document`。
+1. 在 Codex 中開啟此專案，依 [AGENTS.md](AGENTS.md) 使用 [SA 文件技能](.agents/skills/sa-specification/SKILL.md)。
+2. 直接說明任務，例如「請依照以下需求製作 SA 文件」，並提供需求、既有文件路徑或畫面，以及期望的輸出位置。也可以在指令中明確加入 `$sa-specification`。
 3. 確認 AI 列出的待確認事項，再檢查產出的 SA。未指定格式時，優先產出可編輯的 Markdown；需要 PDF 時，須另外確認排版成果。
 
-製作流程、規範及範本皆由 skill 集中管理。建立文件前必須讀取 [rules.md](.agents/skills/sa-document/rules.md) 與 [template.md](.agents/skills/sa-document/template.md)。[example.pdf](.agents/skills/sa-document/example.pdf) 僅供畫面與排版參考，案例的表名、作者及業務規則不能直接套用為新需求。
+製作流程、規範及範本皆由 skill 集中管理。建立文件前必須讀取 [rules.md](.agents/skills/sa-specification/rules.md) 與 [template.md](.agents/skills/sa-specification/template.md)。[example.pdf](.agents/skills/sa-specification/example.pdf) 僅供畫面與排版參考，案例的表名、作者及業務規則不能直接套用為新需求。
 
 ## AI 協作入口
 
 | 入口 | 用途 |
 |---|---|
 | [AGENTS.md](AGENTS.md) | 專案範圍與技能入口 |
-| [.agents/skills/sa-document/SKILL.md](.agents/skills/sa-document/SKILL.md) | 完整的 SA 文件製作流程及限制 |
+| [.agents/skills/sa-specification/SKILL.md](.agents/skills/sa-specification/SKILL.md) | 完整的 SA 文件製作流程及限制 |
 | [PROJECT_INITIALIZATION.md](PROJECT_INITIALIZATION.md) | 日後執行「初始專案」的步驟 |
 
 ## 驗證方式
 
-文件完成後依 [rules.md](.agents/skills/sa-document/rules.md) 的「文件檢核規範」逐項核對，確認畫面、欄位、資料來源、按鈕邏輯與修改歷程一致。未知資訊須與已確認需求分開；修訂文件須保留歷史紀錄，只更新本次影響範圍。
+文件完成後依 [rules.md](.agents/skills/sa-specification/rules.md) 的「文件檢核規範」逐項核對，確認畫面、欄位、資料來源、按鈕邏輯與修改歷程一致。未知資訊須與已確認需求分開；修訂文件須保留歷史紀錄，只更新本次影響範圍。
 
 專案文件異動可使用下列 Git 指令檢查：
 

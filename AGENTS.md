@@ -4,7 +4,7 @@
 
 本專案保存 SA 文件製作技能、撰寫規範、範本及排版參考，沒有應用程式或自動化測試套件。
 
-- 建立、修訂或檢核 SA 文件時，使用 [sa-document 技能](.agents/skills/sa-document/SKILL.md)。
+- 建立、修訂或檢核 SA 文件時，使用 [sa-specification 技能](.agents/skills/sa-specification/SKILL.md)。
 - SA 製作流程與限制集中維護於技能中；撰寫規範、範本及範例均位於同一技能目錄，不在此重複定義。
 - 收到「初始專案」時，依 [初始化流程](PROJECT_INITIALIZATION.md) 執行。
 
