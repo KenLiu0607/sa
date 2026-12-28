@@ -14,8 +14,11 @@ sa-document/                         # 目前本機資料夾，專案名稱為 s
 ├── AGENTS.md                        # 專案範圍與技能入口
 ├── .gitignore                       # Git 排除規則
 ├── erp/
-│   ├── requirements/                # ERP 原始需求
-│   └── SA/                          # SA PDF 與需求整理表
+│   └── requirements/                # ERP 原始需求
+│       └── 採購單維護作業需求_20261228.md
+├── sa-document/                     # 根目錄下的 SA 成果資料夾
+│   ├── ERP_SA_v1.0.pdf               # 採購單維護作業 SA PDF 初稿
+│   └── ERP_20261228_需求整理.md      # 需求追蹤及待確認事項
 └── .agents/
     └── skills/
         ├── sa-requirement-structuring/
@@ -28,13 +31,15 @@ sa-document/                         # 目前本機資料夾，專案名稱為 s
             └── example.pdf          # 船務訂艙案例的畫面與排版參考
 ```
 
+專案根目錄及其下的成果資料夾目前都名為 `sa-document`；以下成果連結均以專案根目錄為基準。原始需求保存在 `erp/requirements/`，PDF 與需求整理表保存在根目錄下的 `sa-document/`。
+
 ## ERP 文件
 
 | 文件 | 用途 |
 |---|---|
 | [採購單維護作業原始需求](erp/requirements/採購單維護作業需求_20261228.md) | 使用者提出的需求來源 |
-| [採購單維護作業 SA v1.0](erp/SA/採購單維護作業_SA_v1.0.pdf) | 含直接繪製查詢與編輯畫面的 SA PDF 初稿 |
-| [採購單維護作業需求整理](erp/SA/採購單維護作業需求_20261228_需求整理.md) | 需求追蹤、來源及待確認事項 |
+| [採購單維護作業 SA v1.0](sa-document/ERP_SA_v1.0.pdf) | 含直接繪製查詢與編輯畫面的 SA PDF 初稿 |
+| [採購單維護作業需求整理](sa-document/ERP_20261228_需求整理.md) | 需求追蹤、來源及待確認事項 |
 
 ## 開始使用
 
