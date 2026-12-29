@@ -7,6 +7,22 @@
 - 本檔的表名、欄位、型態、代碼、預設值與計算方式均為示範設定。結構化規格引用時，須保留「示範設計」及版本，不標成真實系統已核實或使用者原文明確。
 - 改接真實系統前，須依實際建表 SQL、共用查詢與負責人確認結果更新。
 
+## 目錄
+
+1. [功能與資料來源](#business-sources)
+2. [資料表總覽](#table-summary)
+3. [SupplierM：供應商主檔](#supplier-master)
+4. [RequisitionM：請購單主檔](#requisition-master)
+5. [PurchaseOrderM：採購單主檔](#purchase-order-master)
+6. [PurchaseOrderD：採購單明細檔](#purchase-order-details)
+7. [SystemCodeD：系統代碼檔](#system-codes)
+8. [關聯與結構限制](#relationships)
+9. [金額與查詢檢視表](#amount-and-summary-view)
+10. [本次畫面會用到哪些資料](#screen-data)
+11. [仍須確認的業務問題](#pending-questions)
+
+<a id="business-sources"></a>
+
 ## 1. 功能與資料來源
 
 | 使用者說的功能 | 對應的示範資料 | 用途 |
@@ -18,6 +34,8 @@
 | 共用單據狀態 | SystemCodeD | 採購單與請購單的狀態代碼及名稱 |
 
 本次範例選擇從既有採購單讀取資料，不因維護需求提到前置功能，就另增加建立採購單或請購轉單畫面。
+
+<a id="table-summary"></a>
 
 ## 2. 資料表總覽
 
@@ -33,6 +51,8 @@
 
 欄位長度是本例的資料庫儲存容量，不直接當成查詢文字框或編輯畫面的輸入上限；畫面限制仍須依需求及確認結果記錄。
 
+<a id="supplier-master"></a>
+
 ## 3. SupplierM：供應商主檔
 
 | 英文欄位 | 中文名稱 | 型態／長度 | 允許 NULL | 預設值 | 鍵值／說明 |
@@ -42,6 +62,8 @@
 | IsActive | 是否啟用 | BIT | 否 | 1 | 1＝啟用，0＝停用 |
 
 供應商選項取 `IsActive = 1` 的資料，顯示 SupplierName，選取值為 SupplierCode。停用不刪除主檔，以保留既有單據的關聯；原廠商停用後能否維護或儲存，仍須確認業務規則。
+
+<a id="requisition-master"></a>
 
 ## 4. RequisitionM：請購單主檔
 
@@ -53,6 +75,8 @@
 | StatusCode | 請購狀態 | VARCHAR(20) | 否 | 'DRAFT' | 與 StatusCodeType 一起對應 SystemCodeD |
 
 示範轉單前，以狀態 `APPROVED` 表示已核准。主外鍵只能保證單號及代碼存在，不能保證請購單已核准；轉單作業仍須檢查當時的單據狀態。本例沒有請購明細或請購轉單程式。
+
+<a id="purchase-order-master"></a>
 
 ## 5. PurchaseOrderM：採購單主檔
 
@@ -74,6 +98,8 @@
 
 採購總金額不在本表重複保存，統一由第 9 節的查詢檢視表提供。這是本例選定的技術方式，不代表真實 ERP 一定採用同一種方式。
 
+<a id="purchase-order-details"></a>
+
 ## 6. PurchaseOrderD：採購單明細檔
 
 | 英文欄位 | 中文名稱 | 型態／長度 | 允許 NULL | 預設值 | 鍵值／說明 |
@@ -86,6 +112,8 @@
 | LineAmount | 明細金額 | DECIMAL(18,2) | 否 | 不適用（計算欄位） | 依第 9 節公式計算並保存，不由維護頁手動修改 |
 
 數量與單價由 A.採購單建立維護。本次採購單維護頁只讀取金額，不修改品項、數量、單價或明細序號。
+
+<a id="system-codes"></a>
 
 ## 7. SystemCodeD：系統代碼檔
 
@@ -116,6 +144,8 @@
 
 共用查詢可以直接依 CodeType 查本表；本例不假設已有特定 Stored Procedure 或 API 名稱。
 
+<a id="relationships"></a>
+
 ## 8. 關聯與結構限制
 
 | 來源 | 對應目標 | 關聯條件 | 關係 |
@@ -127,6 +157,8 @@
 | RequisitionM.(StatusCodeType, StatusCode) | SystemCodeD.(CodeType, CodeValue) | 兩欄同時相等 | 請購狀態類別限定 PR_STATUS |
 
 資料表的主鍵、外鍵及本例限定值均是建表時應實作的限制描述，尚未實際部署。供應商是否啟用、請購是否已核准、誰可以修改或核准，仍要由操作規則檢查，不能只靠外鍵判斷。
+
+<a id="amount-and-summary-view"></a>
 
 ## 9. 金額與查詢檢視表
 
@@ -155,6 +187,8 @@
 
 View 以 PurchaseOrderM 為主體，依外鍵關聯 SupplierM，再 LEFT JOIN 已依單號加總的明細結果，避免多筆明細讓主檔重複。View 每張採購單回傳一筆，不預先過濾單據狀態；查詢條件由使用端套用。
 
+<a id="screen-data"></a>
+
 ## 10. 本次畫面會用到哪些資料
 
 | 畫面項目 | 選項／顯示／查詢來源 | 寫入來源 |
@@ -170,6 +204,8 @@ View 以 PurchaseOrderM 為主體，依外鍵關聯 SupplierM，再 LEFT JOIN �
 | 列表勾選框 | 瀏覽器畫面選取狀態 | 不保存成資料表欄位 |
 
 以上是本例的資料對照，不自動決定操作權限、後端交易或畫面錯誤處理。
+
+<a id="pending-questions"></a>
 
 ## 11. 仍須確認的業務問題
 
