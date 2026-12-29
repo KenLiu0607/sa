@@ -7,6 +7,7 @@
 ```text
 專案根目錄/
 ├── requirements/erp/    # 原始需求
+├── references/         # 共用參考資料與範例 Table Layout
 ├── sa-document/        # SA PDF 與需求整理表
 ├── .agents/skills/     # 需求整理與 SA 製作技能
 ├── AGENTS.md           # AI 專案協作規範
@@ -24,6 +25,8 @@
 ```
 
 AI 會整理需求、列出待確認問題，再依範例製作 SA PDF。
+
+本次演練可搭配 [table_layout.md](references/table_layout.md)，內含供應商、請購單與採購單的示範結構，並非真實 ERP 資料庫。
 
 ## 結果會放在哪裡
 
