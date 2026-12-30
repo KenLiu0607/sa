@@ -1,6 +1,15 @@
 # SA 需求、Demo 與文件製作
 
-把原始需求整理成共同規格，再製作可互動 Demo Html與系統分析（SA）PDF。
+目的：將原始需求整理成共同規格，再製作可互動 Demo Html 與系統分析（SA）PDF。
+
+## 如何開始
+
+1. 將原始需求放進 `requirements/`，例如 [採購單維護作業需求](requirements/erp/採購單維護作業需求_20261228.md)。
+2. 有資料表或系統規則時一併提供，放進`references/`。例如專案的 [table_layout.md](references/table_layout.md) 是採購演練用示範結構，不是真實 ERP 或已確認的正式設計。
+3. 告訴 AI Agent 需求位置及要交付的成果。
+```text
+請依採購單維護作業需求_20261228.md，產出需求 Demo 與 SA PDF。
+```
 
 ## 完整流程
 
@@ -20,17 +29,7 @@ SA PDF：沿用 Demo 實際畫面，編排欄位與操作規格
 | Demo | [sa-demo](.agents/skills/sa-demo/SKILL.md) | 可操作的靜態網頁，依規格驗證資料行為及檢核 |
 | SA | [sa-specification](.agents/skills/sa-specification/SKILL.md) | PDF，畫面取用已驗證 Demo，正文說明功能、來源及操作 |
 
-只要求需求整理、Demo 或 SA 時，完成必要的共同規格後，僅製作指定成果。只要求 SA 且沒有 Demo，可依同一版型製作靜態畫面，不強制先做互動程式。已有成果會核對後沿用，不另建重複版本。
 
-## 如何開始
-
-1. 將原始需求放進 `requirements/`，例如 `requirements/erp/`。
-2. 有資料表或系統規則時一併提供。專案的 [table_layout.md](references/table_layout.md) 是採購演練用示範結構，不是真實 ERP 或已確認的正式設計。
-3. 告訴 AI Agent 需求位置及要交付的成果。例如：
-
-```text
-請依 requirements/erp/採購單維護作業需求_20261228.md，產出需求整理表、互動 Demo 與 SA PDF。
-```
 
 ## 版型與資料如何保持一致
 
