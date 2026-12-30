@@ -6,7 +6,7 @@
 
 1. 將原始需求放進 `requirements/`，例如 [採購單維護作業需求](requirements/erp/採購單維護作業需求_20261228.md)。
 2. 有資料表或系統規則時一併提供，放進`references/`。例如專案的 [table_layout.md](references/table_layout.md) 是採購演練用示範結構，不是真實 ERP 或已確認的正式設計。
-3. 告訴 AI Agent 需求位置及要交付的成果。
+3. 告訴 AI Agent 需求來源以及交付的成果。
 ```text
 請依採購單維護作業需求_20261228.md，產出需求 Demo 與 SA PDF。
 ```
@@ -29,20 +29,13 @@ SA PDF：沿用 Demo 實際畫面，編排欄位與操作規格
 | Demo | [sa-demo](.agents/skills/sa-demo/SKILL.md) | 可操作的靜態網頁，依規格驗證資料行為及檢核 |
 | SA | [sa-specification](.agents/skills/sa-specification/SKILL.md) | PDF，畫面取用已驗證 Demo，正文說明功能、來源及操作 |
 
-
-
-## 版型與資料如何保持一致
-
-- **規格與假資料**：維護在需求整理表。有查詢結果就準備數筆合理差異的資料；編輯頁指定其中同一筆，補齊完整欄位。
-- **網頁版面**：以 [layout.html](.agents/skills/sa-demo/layout.html) 為起點，替換各功能的欄位、資料與適用行為。
-- **SA 畫面**：從 Demo 的固定展示情境取得，可縮放或分頁呈現，PDF 另依 [template.md](.agents/skills/sa-specification/template.md) 與 [rules.md](.agents/skills/sa-specification/rules.md) 編排文件。
-
 ## 專案目錄
 
 ```text
 專案根目錄/
 ├── requirements/       # 原始需求，可依系統分子目錄
 ├── references/         # 共用 Table Layout 等來源資料
+├── docs/               # GitHub Pages 入口
 ├── output/
 │   ├── doc/            # 需求整理表、SA PDF
 │   └── demo/           # 單功能入口 index.html，多功能可分子目錄
@@ -50,6 +43,7 @@ SA PDF：沿用 Demo 實際畫面，編排欄位與操作規格
 │   ├── sa-requirement-structuring/
 │   ├── sa-demo/        # SKILL.md、layout.html
 │   └── sa-specification/
+├── sql/                # SQL 代碼
 ├── AGENTS.md           # AI 協作流程與驗證要求
 └── README.md
 ```
