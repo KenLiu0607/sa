@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>採購單維護作業 — ERP 互動 Demo</title>
+  <!-- 依據：output/gemini/採購單維護作業需求_20261228_需求整理.md（格式 2.0 / 功能 v1.0）
+       版型：沿用 .agents/skills/sa-demo/layout.html，資料皆為合成假資料，僅供需求展示與驗證。 -->
+  <style>
+    :root{--ink:#16243b;--muted:#64748b;--blue:#2563eb;--nav:#14233b;--canvas:#f4f6fa;--line:#d9d9d9;--pale:#eff6ff;--danger:#b42318;--danger-bg:#fef3f2;--danger-line:#fecdca;--warn:#754800;--warn-bg:#fffbeb;--warn-line:#fde68a;--radius:8px;--sidebar:208px;--gap:24px}
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    body{margin:0;background:var(--canvas);color:var(--ink);font:14px/1.6 "Noto Sans TC","Microsoft JhengHei",sans-serif}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    button:disabled{cursor:not-allowed;opacity:.5}
+    :focus-visible{outline:3px solid #93b4ff;outline-offset:3px}
+    .sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar);padding:24px;background:var(--nav);color:white;display:flex;flex-direction:column;gap:28px}
+    .brand{font-size:20px;font-weight:700;letter-spacing:.3px}
+    .nav-caption{font-size:12px;color:#a6b5cc}
+    .nav-item{background:var(--blue);border:0;color:white;border-radius:6px;min-height:44px;padding:12px;text-align:left}
+    .version{margin-top:auto;font-size:10px;color:#a6b5cc}
+    .app{margin-left:var(--sidebar);min-width:0;min-height:100vh}
+    .topbar{min-height:64px;padding:10px 24px;background:white;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:16px;color:var(--muted);font-size:13px}
+    .demo-tools{display:flex;align-items:center;gap:12px;flex-shrink:0;flex-wrap:wrap}
+    .demo-badge{background:#f1f5f9;color:#475569;padding:4px 10px;border-radius:999px;font-size:12px;white-space:nowrap}
+    .demo-tools select{height:32px;width:auto;min-width:130px;padding:4px 10px;font-size:12px}
+    .demo-tools button{background:transparent;border:1px solid var(--line);border-radius:6px;color:var(--blue);padding:4px 10px;font-size:12px;height:32px;white-space:nowrap}
+    .demo-tools button:hover{background:#eff6ff}
+    main{padding:32px;display:flex;flex-direction:column;gap:24px}
+    h1,h2,p{margin:0}
+    h1{font-size:28px;line-height:43px;font-weight:700}
+    h2{font-size:18px;line-height:28px;font-weight:700}
+    .page-title{display:flex;justify-content:space-between;gap:16px;min-height:65px}
+    .page-title p{color:var(--muted);margin-top:4px}
+    .screen-code{font-size:12px;color:var(--muted);white-space:nowrap;padding-top:3px}
+    .card{background:white;border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 24px}
+    .field{display:flex;flex-direction:column;gap:8px;min-width:0}
+    label{color:#1e293b;font-weight:500}
+    input:not([type=checkbox]),select,textarea{border:1px solid var(--line);border-radius:8px;color:var(--ink);background:white;width:100%;padding:8px 16px;min-width:0}
+    input:not([type=checkbox]),select{height:40px}
+    input::placeholder{color:#64748b;opacity:1}
+    input[readonly],select:disabled,textarea:disabled{background:var(--canvas);color:#475569}
+    textarea{resize:vertical;min-height:86px;padding:12px}
+    .actions{display:flex;flex-wrap:wrap;gap:12px}
+    .filters .actions{margin-top:20px}
+    .btn{border:1px solid var(--line);border-radius:6px;min-height:40px;min-width:88px;padding:8px 18px;background:white;color:var(--ink);font-weight:500}
+    .btn.primary{background:var(--blue);border-color:var(--blue);color:white}
+    .btn:hover:not(:disabled){background:#eef2f7}
+    .btn.primary:hover:not(:disabled){background:#1d4ed8}
+    .results-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+    .meta,.hint{color:var(--muted);font-size:12px}
+    .table-scroll{overflow-x:auto}
+    table{border-collapse:collapse;width:100%;min-width:900px;table-layout:fixed}
+    th,td{padding:12px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    thead{background:var(--canvas);color:var(--muted);font-size:13px}
+    th{height:44px;font-weight:500}
+    td{height:60px;border-bottom:1px solid #e2e8f0}
+    .check{width:48px}
+    input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--blue);vertical-align:middle}
+    .number{text-align:right;font-variant-numeric:tabular-nums}
+    .record-link{border:0;background:none;padding:0;color:var(--blue);font-weight:500;text-align:left}
+    .record-link:hover{text-decoration:underline}
+    .tag{display:inline-block;padding:4px 10px;border-radius:8px;font-size:13px;font-weight:500;white-space:nowrap;background:#f3f4f6;color:#374151}
+    .tag.pending{background:#fff0b8;color:#754800}
+    .tag.approved{background:#c9f6d2;color:#075b3a}
+    .tag.void{background:#fee2e2;color:#991b1b}
+    .table-foot{padding-top:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .summary-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .summary dt{font-size:12px;color:var(--muted);margin-bottom:4px}
+    .summary dd{margin:0;font-size:18px;font-weight:500;overflow-wrap:anywhere}
+    .summary dl{margin:0}
+    .edit-fields{display:flex;flex-direction:column;gap:20px}
+    .error{font-size:13px;color:var(--danger);min-height:0}
+    [aria-invalid=true]{border-color:var(--danger)!important}
+    .message{padding:14px 16px;border:1px solid #bfdbfe;background:var(--pale);color:#1d4ed8;border-radius:8px}
+    .message.error-banner{border-color:var(--danger-line);background:var(--danger-bg);color:var(--danger)}
+    .message.warn-banner{border-color:var(--warn-line);background:var(--warn-bg);color:var(--warn)}
+    .empty{padding:44px 24px;text-align:center;background:var(--canvas);border-radius:8px;margin-top:8px}
+    .empty h2{font-weight:500;margin-bottom:8px}
+    .empty p{color:var(--muted)}
+    .note-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    @media(min-width:1440px){main{max-width:1600px}}
+    @media(max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.demo-badge{display:none}}
+    @media(max-width:760px){.sidebar{position:static;width:auto;padding:16px;flex-direction:row;align-items:center;gap:16px}.brand{font-size:16px}.nav-caption,.version{display:none}.nav-item{margin-left:auto;min-height:40px}.app{margin-left:0}.topbar{height:auto;padding:12px 16px;flex-wrap:wrap}.demo-tools{width:100%}.demo-tools select{flex:1}.grid{grid-template-columns:1fr}main{padding:20px 16px}.card{padding:20px}.results-heading{align-items:flex-start;flex-direction:column;gap:4px}.page-title{gap:8px}h1{font-size:24px}.screen-code{font-size:10px}.summary .grid{gap:16px}}
+  </style>
+</head>
+<body>
+  <aside class="sidebar" aria-label="主導覽">
+    <div class="brand">FORM / ERP</div>
+    <div class="nav-caption">採購管理</div>
+    <button class="nav-item" id="nav-query" type="button">採購單維護</button>
+    <div class="version">DEMO / v1.0</div>
+  </aside>
+
+  <div class="app">
+    <header class="topbar">
+      <span>採購管理 / 採購單維護作業</span>
+      <div class="demo-tools" aria-label="示範輔助工具">
+        <span class="demo-badge">合成假資料 · 記憶體模擬</span>
+        <select id="role-select" aria-label="切換展示角色">
+          <option value="manager">角色：採購主管（王美玲）</option>
+          <option value="buyer">角色：採購專員（陳志明）</option>
+        </select>
+        <button id="reset-demo" type="button">重設示範資料</button>
+      </div>
+    </header>
+
+    <main id="query-screen">
+      <div class="page-title">
+        <div>
+          <h1 tabindex="-1">採購單維護作業</h1>
+          <p>查詢既有採購單、檢視及維護表頭資料，或針對待審核單據執行批次核准。</p>
+        </div>
+        <span class="screen-code">QUERY / 01</span>
+      </div>
+
+      <div id="query-banner" class="message" role="status" hidden></div>
+
+      <form class="card filters" id="query-form" novalidate>
+        <div class="grid">
+          <div class="field">
+            <label for="q-number">採購單號</label>
+            <input id="q-number" placeholder="輸入採購單號（支援部分比對）">
+          </div>
+          <div class="field">
+            <label for="q-supplier">供應商</label>
+            <select id="q-supplier">
+              <option value="">全部供應商</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="q-status">單據狀態</label>
+            <select id="q-status">
+              <option value="">全部</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="q-start">採購日期（起）</label>
+            <input id="q-start" type="date" value="2026-12-01" aria-describedby="q-date-error">
+          </div>
+          <div class="field">
+            <label for="q-end">採購日期（迄）</label>
+            <input id="q-end" type="date" value="2026-12-31" aria-describedby="q-date-error">
+            <span id="q-date-error" class="error"></span>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="btn-search" type="submit">查詢</button>
+          <button class="btn" id="btn-batch-approve" type="button">批次核准</button>
+        </div>
+      </form>
+
+      <section class="card" aria-labelledby="results-title">
+        <div class="results-heading">
+          <h2 id="results-title">查詢結果</h2>
+          <span class="meta" id="result-count"></span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <colgroup>
+              <col class="check">
+              <col style="width:19%">
+              <col style="width:27%">
+              <col style="width:14%">
+              <col style="width:18%">
+              <col>
+            </colgroup>
+            <thead>
+              <tr>
+                <th><input id="select-all" type="checkbox" aria-label="選取全部查詢結果"></th>
+                <th scope="col">採購單號</th>
+                <th scope="col">供應商名稱</th>
+                <th scope="col">採購日期</th>
+                <th scope="col" class="number">採購總金額</th>
+                <th scope="col">單據狀態</th>
+              </tr>
+            </thead>
+            <tbody id="results"></tbody>
+          </table>
+        </div>
+        <div id="no-results" class="empty" hidden>
+          <h2>查無符合條件的採購單</h2>
+          <p>請調整查詢條件後重新查詢。</p>
+        </div>
+        <div class="table-foot">
+          <span class="hint" id="result-range"></span>
+          <span class="hint" id="selected-hint">已勾選 0 筆</span>
+        </div>
+      </section>
+
+      <p class="hint">此為合成假資料互動示範（不連接正式資料庫）。權限邊界、批次上限 20 筆及總金額公式等未決規則依需求整理表標示為待確認。</p>
+    </main>
+
+    <main id="edit-screen" hidden>
+      <div class="page-title">
+        <div>
+          <h1 tabindex="-1">編輯採購單</h1>
+          <p id="edit-subtitle"></p>
+        </div>
+        <span class="screen-code">EDIT / 02</span>
+      </div>
+
+      <div id="edit-status-banner" class="message warn-banner" role="status" hidden></div>
+
+      <section class="card summary" aria-labelledby="summary-title">
+        <div class="summary-heading">
+          <h2 id="summary-title">單據摘要</h2>
+          <span id="edit-badge" class="tag"></span>
+        </div>
+        <div class="grid">
+          <dl><dt>採購單號 · 唯讀</dt><dd id="edit-number"></dd></dl>
+          <dl><dt>單據狀態 · 唯讀</dt><dd id="edit-status"></dd></dl>
+          <dl><dt>採購總金額（TWD） · 唯讀</dt><dd id="edit-total"></dd></dl>
+        </div>
+      </section>
+
+      <form id="edit-form" novalidate>
+        <section class="card edit-fields" aria-labelledby="edit-fields-title">
+          <h2 id="edit-fields-title">基本資料</h2>
+          <div class="grid">
+            <div class="field">
+              <label for="e-supplier">供應商 *</label>
+              <select id="e-supplier" required aria-describedby="supplier-error">
+                <option value="">請選擇供應商</option>
+              </select>
+              <span id="supplier-error" class="error"></span>
+            </div>
+            <div class="field">
+              <label for="e-date">採購日期 *</label>
+              <input id="e-date" type="date" required aria-describedby="date-error">
+              <span id="date-error" class="error"></span>
+            </div>
+            <div class="field">
+              <label for="e-delivery">預計交貨日</label>
+              <input id="e-delivery" type="date" aria-describedby="delivery-error">
+              <span id="delivery-error" class="error"></span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="e-note">備註</label>
+            <textarea id="e-note" rows="3" maxlength="500" placeholder="請輸入備註說明"></textarea>
+            <div class="note-foot">
+              <span class="hint">需求提及約兩百字、示範資料庫容量 500 字（上限待確認 Q-008）。</span>
+              <span class="hint" id="note-count">0 / 500</span>
+            </div>
+          </div>
+          <p class="hint">* 為必填欄位；本頁不提供修改採購明細。</p>
+        </section>
+
+        <div class="actions" style="margin-top:24px">
+          <button class="btn primary" id="btn-save" type="submit">儲存</button>
+          <button class="btn" id="btn-cancel" type="button">取消</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    // 合成假資料：與 output/gemini/採購單維護作業需求_20261228_需求整理.md 第 4 部分一致
+    const SUPPLIERS = [
+      { code: 'SUP-001', name: '晨光辦公用品股份有限公司', isActive: true },
+      { code: 'SUP-002', name: '禾田資訊科技有限公司', isActive: true },
+      { code: 'SUP-003', name: '青禾包裝材料有限公司', isActive: true },
+      { code: 'SUP-004', name: '立達精密工業股份有限公司', isActive: true }
+    ];
+
+    const STATUS_CODES = [
+      { value: 'DRAFT', name: '草稿', tagClass: 'tag' },
+      { value: 'PENDING', name: '待審核', tagClass: 'tag pending' },
+      { value: 'APPROVED', name: '已核准', tagClass: 'tag approved' },
+      { value: 'VOID', name: '已作廢', tagClass: 'tag void' }
+    ];
+
+    const INITIAL_RECORDS = [
+      {
+        id: 'PO-20261228-001',
+        supplierCode: 'SUP-001',
+        date: '2026-12-28',
+        total: 48600,
+        status: 'PENDING',
+        delivery: '2027-01-05',
+        note: '行政部門年度影印紙與碳粉匣補充，請於上班時段送達。',
+        approvedBy: null,
+        approvedAt: null
+      },
+      {
+        id: 'PO-20261227-002',
+        supplierCode: 'SUP-002',
+        date: '2026-12-27',
+        total: 126000,
+        status: 'APPROVED',
+        delivery: '2027-01-04',
+        note: '業務部筆電採購案，含三年保固。',
+        approvedBy: '王美玲',
+        approvedAt: '2026-12-27 16:40:00'
+      },
+      {
+        id: 'PO-20261225-003',
+        supplierCode: 'SUP-003',
+        date: '2026-12-25',
+        total: 18900,
+        status: 'DRAFT',
+        delivery: '',
+        note: '倉儲出貨紙箱規格待確認後送審。',
+        approvedBy: null,
+        approvedAt: null
+      },
+      {
+        id: 'PO-20261222-004',
+        supplierCode: 'SUP-004',
+        date: '2026-12-22',
+        total: 84500,
+        status: 'PENDING',
+        delivery: '2027-01-08',
+        note: '產線維護備品，急件優先排程。',
+        approvedBy: null,
+        approvedAt: null
+      },
+      {
+        id: 'PO-20261218-005',
+        supplierCode: 'SUP-002',
+        date: '2026-12-18',
+        total: 64800,
+        status: 'APPROVED',
+        delivery: '2026-12-30',
+        note: '機房網路交換器更新。',
+        approvedBy: '王美玲',
+        approvedAt: '2026-12-19 10:15:00'
+      },
+      {
+        id: 'PO-20261210-006',
+        supplierCode: 'SUP-001',
+        date: '2026-12-10',
+        total: 12300,
+        status: 'VOID',
+        delivery: '2026-12-15',
+        note: '需求單位取消申請，單據作廢。',
+        approvedBy: null,
+        approvedAt: null
+      }
+    ];
+
+    const BATCH_LIMIT = 20; // Q-006 暫定上限
+    const $ = id => document.getElementById(id);
+    const supplierMap = Object.fromEntries(SUPPLIERS.map(s => [s.code, s]));
+    const statusMap = Object.fromEntries(STATUS_CODES.map(s => [s.value, s]));
+
+    let records = INITIAL_RECORDS.map(r => ({ ...r }));
+    let currentId = null;
+
+    function initSelects() {
+      for (const s of SUPPLIERS.filter(item => item.isActive)) {
+        $('q-supplier').add(new Option(s.name, s.code));
+        $('e-supplier').add(new Option(s.name, s.code));
+      }
+      for (const st of STATUS_CODES) {
+        $('q-status').add(new Option(st.name, st.value));
+      }
+    }
+
+    function formatMoney(value) {
+      return 'NT$ ' + value.toLocaleString('en-US');
+    }
+
+    function showBanner(type, text) {
+      const el = $('query-banner');
+      el.className = 'message' + (type === 'error' ? ' error-banner' : type === 'warn' ? ' warn-banner' : '');
+      el.textContent = text;
+      el.hidden = false;
+    }
+
+    function hideBanner() {
+      $('query-banner').hidden = true;
+    }
+
+    function showScreen(name, focus = true) {
+      $('query-screen').hidden = name !== 'query';
+      $('edit-screen').hidden = name !== 'edit';
+      if (focus) {
+        $(name + '-screen').querySelector('h1').focus();
+      }
+    }
+
+    function validateQueryDates() {
+      const start = $('q-start').value;
+      const end = $('q-end').value;
+      $('q-date-error').textContent = '';
+      $('q-start').removeAttribute('aria-invalid');
+      $('q-end').removeAttribute('aria-invalid');
+      if (start && end && start > end) {
+        $('q-start').setAttribute('aria-invalid', 'true');
+        $('q-end').setAttribute('aria-invalid', 'true');
+        $('q-date-error').textContent = '採購日期（起）不可晚於採購日期（迄）';
+        return false;
+      }
+      return true;
+    }
+
+    function getFilteredRows() {
+      const num = $('q-number').value.trim().toLowerCase();
+      const sup = $('q-supplier').value;
+      const st = $('q-status').value;
+      const start = $('q-start').value;
+      const end = $('q-end').value;
+      return records.filter(row =>
+        (!num || row.id.toLowerCase().includes(num)) &&
+        (!sup || row.supplierCode === sup) &&
+        (!st || row.status === st) &&
+        (!start || row.date >= start) &&
+        (!end || row.date <= end)
+      );
+    }
+
+    function updateSelectionMeta() {
+      const boxes = [...$('results').querySelectorAll('input[type=checkbox]')];
+      const checkedCount = boxes.filter(b => b.checked).length;
+      $('selected-hint').textContent = '已勾選 ' + checkedCount + ' 筆';
+      $('select-all').disabled = boxes.length === 0;
+      $('select-all').checked = boxes.length > 0 && checkedCount === boxes.length;
+      $('select-all').indeterminate = checkedCount > 0 && checkedCount < boxes.length;
+    }
+
+    function renderResults() {
+      const rows = getFilteredRows();
+      const tbody = $('results');
+      tbody.replaceChildren();
+
+      for (const row of rows) {
+        const tr = document.createElement('tr');
+        const cell = () => tr.appendChild(document.createElement('td'));
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.value = row.id;
+        cb.setAttribute('aria-label', '選取 ' + row.id);
+        cell().append(cb);
+
+        const link = document.createElement('button');
+        link.type = 'button';
+        link.className = 'record-link';
+        link.textContent = row.id;
+        link.addEventListener('click', () => openEdit(row.id));
+        cell().append(link);
+
+        const supName = supplierMap[row.supplierCode]?.name || row.supplierCode;
+        cell().textContent = supName;
+        cell().textContent = row.date.replaceAll('-', '/');
+
+        const totalTd = cell();
+        totalTd.className = 'number';
+        totalTd.textContent = formatMoney(row.total);
+
+        const stInfo = statusMap[row.status] || { name: row.status, tagClass: 'tag' };
+        const badge = document.createElement('span');
+        badge.className = stInfo.tagClass;
+        badge.textContent = stInfo.name;
+        cell().append(badge);
+
+        tbody.append(tr);
+      }
+
+      $('result-count').textContent = '共 ' + rows.length + ' 筆 · 幣別：新台幣（TWD）';
+      $('result-range').textContent = rows.length ? '顯示第 1–' + rows.length + ' 筆，共 ' + rows.length + ' 筆' : '共 0 筆';
+      $('no-results').hidden = rows.length !== 0;
+      updateSelectionMeta();
+    }
+
+    function clearEditErrors() {
+      for (const id of ['supplier', 'date', 'delivery']) {
+        $(id + '-error').textContent = '';
+      }
+      for (const id of ['e-supplier', 'e-date', 'e-delivery']) {
+        $(id).removeAttribute('aria-invalid');
+      }
+    }
+
+    function updateNoteCount() {
+      $('note-count').textContent = $('e-note').value.length + ' / 500';
+    }
+
+    function openEdit(id) {
+      const row = records.find(r => r.id === id);
+      if (!row) return;
+      currentId = id;
+      clearEditErrors();
+
+      const supName = supplierMap[row.supplierCode]?.name || row.supplierCode;
+      const stInfo = statusMap[row.status] || { name: row.status, tagClass: 'tag' };
+
+      $('edit-subtitle').textContent = row.id + ' / ' + supName;
+      $('edit-number').textContent = row.id;
+      $('edit-status').textContent = stInfo.name;
+      $('edit-total').textContent = formatMoney(row.total);
+      $('edit-badge').textContent = stInfo.name;
+      $('edit-badge').className = stInfo.tagClass;
+
+      $('e-supplier').value = row.supplierCode;
+      $('e-date').value = row.date;
+      $('e-delivery').value = row.delivery;
+      $('e-note').value = row.note;
+      updateNoteCount();
+
+      // Q-009：已核准或已作廢單據是否禁止修改待確認，Demo 暫定禁止編輯與儲存
+      const locked = row.status === 'APPROVED' || row.status === 'VOID';
+      $('e-supplier').disabled = locked;
+      $('e-date').disabled = locked;
+      $('e-delivery').disabled = locked;
+      $('e-note').disabled = locked;
+      $('btn-save').disabled = locked;
+      if (locked) {
+        $('edit-status-banner').textContent = '此採購單狀態為「' + stInfo.name + '」，依待確認規則（Q-009）示範暫定禁止修改儲存。';
+        $('edit-status-banner').hidden = false;
+      } else {
+        $('edit-status-banner').hidden = true;
+      }
+
+      showScreen('edit');
+    }
+
+    $('query-form').addEventListener('submit', event => {
+      event.preventDefault();
+      hideBanner();
+      if (!validateQueryDates()) {
+        showBanner('error', '採購日期（起）不可晚於採購日期（迄），請修正後再查詢。');
+        return;
+      }
+      renderResults();
+    });
+
+    $('select-all').addEventListener('change', event => {
+      for (const box of $('results').querySelectorAll('input[type=checkbox]')) {
+        box.checked = event.target.checked;
+      }
+      updateSelectionMeta();
+    });
+
+    $('results').addEventListener('change', event => {
+      if (event.target.matches('input[type=checkbox]')) {
+        updateSelectionMeta();
+      }
+    });
+
+    $('btn-batch-approve').addEventListener('click', () => {
+      hideBanner();
+      if ($('role-select').value !== 'manager') {
+        showBanner('error', '目前展示角色為「採購專員」，依待確認權限規則（Q-001）僅「採購主管」可執行批次核准。');
+        return;
+      }
+
+      const selectedIds = [...$('results').querySelectorAll('input[type=checkbox]:checked')].map(b => b.value);
+      if (selectedIds.length === 0) {
+        showBanner('error', '請至少勾選 1 筆採購單再執行批次核准。');
+        return;
+      }
+      if (selectedIds.length > BATCH_LIMIT) {
+        showBanner('error', '單次批次核准最多 ' + BATCH_LIMIT + ' 筆（Q-006 暫定上限），目前勾選 ' + selectedIds.length + ' 筆。');
+        return;
+      }
+
+      const selectedRows = selectedIds.map(id => records.find(r => r.id === id)).filter(Boolean);
+      const invalidRows = selectedRows.filter(r => r.status !== 'PENDING');
+      if (invalidRows.length > 0) {
+        const detail = invalidRows.map(r => r.id + '（' + (statusMap[r.status]?.name || r.status) + '）').join('、');
+        showBanner('error', '僅「待審核」狀態的採購單可核准，請取消勾選以下單據：' + detail);
+        return;
+      }
+
+      const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
+      for (const row of selectedRows) {
+        row.status = 'APPROVED';
+        row.approvedBy = '王美玲';
+        row.approvedAt = now;
+      }
+
+      renderResults();
+      showBanner('success', '批次核准完成，共核准 ' + selectedRows.length + ' 筆採購單（' + selectedIds.join('、') + '）。');
+    });
+
+    $('e-note').addEventListener('input', updateNoteCount);
+
+    $('edit-form').addEventListener('submit', event => {
+      event.preventDefault();
+      clearEditErrors();
+
+      const row = records.find(r => r.id === currentId);
+      if (!row) return;
+      if (row.status === 'APPROVED' || row.status === 'VOID') {
+        return;
+      }
+
+      const errors = [];
+      const fail = (inputId, errId, msg) => {
+        $(inputId).setAttribute('aria-invalid', 'true');
+        $(errId).textContent = msg;
+        errors.push(inputId);
+      };
+
+      if (!$('e-supplier').value) fail('e-supplier', 'supplier-error', '請選擇供應商');
+      if (!$('e-date').value) fail('e-date', 'date-error', '請填寫採購日期');
+      if ($('e-date').value && $('e-delivery').value && $('e-delivery').value < $('e-date').value) {
+        fail('e-delivery', 'delivery-error', '預計交貨日不得早於採購日期');
+      }
+
+      if (errors.length) {
+        $(errors[0]).focus();
+        return;
+      }
+
+      row.supplierCode = $('e-supplier').value;
+      row.date = $('e-date').value;
+      row.delivery = $('e-delivery').value;
+      row.note = $('e-note').value;
+
+      renderResults();
+      showBanner('success', '已儲存採購單 ' + row.id + '。');
+      showScreen('query');
+    });
+
+    $('btn-cancel').addEventListener('click', () => {
+      clearEditErrors();
+      showScreen('query');
+    });
+
+    $('nav-query').addEventListener('click', () => {
+      showScreen('query');
+    });
+
+    $('reset-demo').addEventListener('click', () => {
+      records = INITIAL_RECORDS.map(r => ({ ...r }));
+      currentId = null;
+      $('role-select').value = 'manager';
+      $('query-form').reset();
+      $('q-start').value = '2026-12-01';
+      $('q-end').value = '2026-12-31';
+      $('q-date-error').textContent = '';
+      $('q-start').removeAttribute('aria-invalid');
+      $('q-end').removeAttribute('aria-invalid');
+      hideBanner();
+      clearEditErrors();
+      renderResults();
+      showScreen('query');
+    });
+
+    initSelects();
+    renderResults();
+    showScreen('query', false);
+  </script>
+</body>
+</html>

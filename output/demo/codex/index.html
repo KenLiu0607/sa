@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>採購單維護作業</title>
+  <style>
+    :root{--ink:#16243b;--muted:#64748b;--blue:#2563eb;--nav:#14233b;--canvas:#f4f6fa;--line:#d9d9d9;--pale:#eff6ff;--danger:#b42318;--radius:8px;--sidebar:208px;--gap:24px}
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    body{margin:0;background:var(--canvas);color:var(--ink);font:14px/1.6 "Noto Sans TC","Microsoft JhengHei",sans-serif}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    button:disabled{cursor:not-allowed;opacity:.5}
+    :focus-visible{outline:3px solid #93b4ff;outline-offset:3px}
+    .sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar);padding:24px;background:var(--nav);color:white;display:flex;flex-direction:column;gap:28px}
+    .brand{font-size:20px;font-weight:700;letter-spacing:.3px}
+    .nav-caption{font-size:12px;color:#a6b5cc}
+    .nav-item{background:var(--blue);border:0;color:white;border-radius:6px;min-height:44px;padding:12px;text-align:left}
+    .version{margin-top:auto;font-size:10px;color:#a6b5cc}
+    .app{margin-left:var(--sidebar);min-width:0;min-height:100vh}
+    .topbar{height:64px;padding:0 24px;background:white;display:flex;align-items:center;justify-content:space-between;gap:16px;color:var(--muted);font-size:13px}
+    .preview-tools{display:flex;align-items:center;gap:12px;flex-shrink:0}
+    .preview-label,.preview-tools button{white-space:nowrap}
+    .preview-tools select{height:32px;width:160px;max-width:160px;font-size:12px}
+    .preview-tools button{background:transparent;border:0;color:var(--blue);padding:4px;font-size:12px}
+    main{padding:32px;display:flex;flex-direction:column;gap:24px}
+    h1,h2,p{margin:0}
+    h1{font-size:28px;line-height:43px;font-weight:700}
+    h2{font-size:18px;line-height:28px;font-weight:700}
+    .page-title{display:flex;justify-content:space-between;gap:16px;min-height:65px}
+    .page-title p{color:var(--muted);margin-top:4px}
+    .screen-code{font-size:12px;color:var(--muted);white-space:nowrap;padding-top:3px}
+    .card{background:white;border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 24px}
+    .field{display:flex;flex-direction:column;gap:8px;min-width:0}
+    label{color:#1e293b}
+    input:not([type=checkbox]),select,textarea{border:1px solid var(--line);border-radius:8px;color:var(--ink);background:white;width:100%;padding:8px 16px;min-width:0}
+    input:not([type=checkbox]),select{height:40px}
+    input::placeholder{color:#64748b;opacity:1}
+    input[readonly]{background:var(--canvas)}
+    textarea{resize:vertical;min-height:86px;padding:12px}
+    .actions{display:flex;flex-wrap:wrap;gap:12px}
+    .filters{min-height:284px}
+    .filters .actions{margin-top:20px}
+    .btn{border:1px solid var(--line);border-radius:6px;min-height:40px;min-width:88px;padding:8px 18px;background:white;color:var(--ink)}
+    .btn.primary{background:var(--blue);border-color:var(--blue);color:white}
+    .btn:hover:not(:disabled){background:#eef2f7}
+    .btn.primary:hover{background:#1d4ed8}
+    .results-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+    .meta,.hint{color:var(--muted);font-size:12px}
+    .table-scroll{overflow-x:auto}
+    table{border-collapse:collapse;width:100%;min-width:920px;table-layout:fixed}
+    th,td{padding:12px;text-align:left;white-space:nowrap}
+    thead{background:var(--canvas);color:var(--muted);font-size:13px}
+    th{height:44px;font-weight:500}
+    td{height:60px;border-bottom:1px solid #e2e8f0}
+    .check{width:48px}
+    input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--blue);vertical-align:middle}
+    .number{text-align:right;font-variant-numeric:tabular-nums}
+    .record-link{border:0;background:none;padding:0;color:var(--blue);font-weight:500;text-align:left}
+    .record-link:hover{text-decoration:underline}
+    .tag{display:inline-block;padding:5px 8px;border-radius:8px;font-size:14px;white-space:nowrap;background:#f3f4f6;color:#333}
+    .tag.pending{background:#fff0b8;color:#754800}
+    .tag.approved{background:#c9f6d2;color:#075b3a}
+    .table-foot{padding-top:12px}
+    .summary-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .summary dt{font-size:12px;color:var(--muted);margin-bottom:4px}
+    .summary dd{margin:0;font-size:18px;font-weight:500;overflow-wrap:anywhere}
+    .summary dl{margin:0}
+    .edit-fields{display:flex;flex-direction:column;gap:20px;min-height:390px}
+    .error{font-size:13px;color:var(--danger);min-height:0}
+    [aria-invalid=true]{border-color:var(--danger)!important}
+    .message{padding:14px 16px;border:1px solid #bfdbfe;background:var(--pale);color:#1d4ed8;border-radius:8px}
+    .empty{padding:44px 24px;text-align:center;background:var(--canvas)}
+    .empty h2{font-weight:500;margin-bottom:8px}
+    .empty p{color:var(--muted)}
+    .state-examples{display:flex;flex-direction:column;gap:24px}
+    .rules{color:var(--muted);line-height:1.9}
+    @media(min-width:1440px){main{max-width:1600px}}
+    @media(max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.preview-label{display:none}}
+    @media(max-width:760px){.sidebar{position:static;width:auto;padding:16px;flex-direction:row;align-items:center;gap:16px}.brand{font-size:16px}.nav-caption,.version{display:none}.nav-item{margin-left:auto;min-height:40px}.app{margin-left:0}.topbar{height:auto;min-height:64px;padding:12px 16px;flex-wrap:wrap}.preview-tools{width:100%;flex-wrap:wrap}.preview-tools select{width:auto;flex:1;max-width:none}.grid{grid-template-columns:1fr}main{padding:20px 16px}.card{padding:20px}.results-heading{align-items:flex-start;flex-direction:column;gap:4px}.page-title{gap:8px}h1{font-size:24px}.screen-code{font-size:10px}.summary .grid{gap:16px}.edit-fields{min-height:0}}
+      .filters{min-height:0}
+    .filters .actions{justify-content:space-between}
+    .notice{background:#fff8e6;border-color:#ead7a1;color:#644b12}
+    .table-scroll:focus-visible{outline-offset:2px}
+    table{min-width:740px}
+    td{height:46px}
+    th,td{padding:8px 10px}
+    td:nth-child(3){white-space:normal;overflow-wrap:anywhere}
+    .number{padding-right:18px}
+    .edit-fields{min-height:0}
+    .actions.edit-actions{margin-top:24px}
+    .tag.void{background:#fbe5e3;color:#932a23}
+    #q-date-error{margin-top:10px}
+    #query-message[data-kind="error"],#edit-message[data-kind="error"]{color:var(--danger);border-color:#f5bab5;background:#fff1f0}
+    #approval-details{margin-top:8px;padding-inline-start:1.4em;margin-bottom:0}
+    #result-count{white-space:nowrap}
+    .error:empty{display:none}
+    .preview-label{display:inline}
+    .topbar{height:auto;min-height:64px;padding-block:10px;flex-wrap:wrap}
+    .preview-tools{flex-wrap:wrap}
+  </style>
+</head>
+<body>
+  <aside class="sidebar" aria-label="主導覽">
+    <div class="brand">FORM / ERP</div>
+    <div class="nav-caption">採購管理</div>
+    <button class="nav-item" id="nav-query" type="button" aria-current="page">採購單維護</button>
+  </aside>
+  <div class="app">
+    <header class="topbar">
+      <span>採購管理 / 採購單維護</span>
+      <div class="preview-tools" aria-label="示範工具">
+        <span class="preview-label">Demo · 合成資料</span>
+        <select id="demo-role" aria-label="切換示範角色">
+          <option value="manager">採購主管（示範）</option>
+          <option value="buyer">採購專員（示範）</option>
+        </select>
+        <button id="reset" type="button">重設示範資料</button>
+      </div>
+    </header>
+
+    <main id="query-screen">
+      <div><h1 tabindex="-1">採購單維護</h1></div>
+      <form class="card filters" id="query-form" novalidate>
+        <div class="grid">
+          <div class="field">
+            <label for="q-number">採購單號</label>
+            <input id="q-number" placeholder="可輸入部分單號">
+          </div>
+          <div class="field">
+            <label for="q-supplier">供應商</label>
+            <select id="q-supplier"><option value="">全部供應商</option></select>
+          </div>
+          <div class="field">
+            <label for="q-start">採購日期（起）</label>
+            <input id="q-start" type="date" aria-describedby="q-date-error">
+          </div>
+          <div class="field">
+            <label for="q-end">採購日期（迄）</label>
+            <input id="q-end" type="date" aria-describedby="q-date-error">
+          </div>
+          <div class="field">
+            <label for="q-status">單據狀態</label>
+            <select id="q-status"><option value="">全部</option></select>
+          </div>
+        </div>
+        <p id="q-date-error" class="error" role="alert"></p>
+        <div class="actions">
+          <button class="btn primary" type="submit">查詢</button>
+          <button class="btn" id="approve" type="button">批次核准</button>
+        </div>
+      </form>
+
+      <div class="message" id="query-message" role="status" hidden>
+        <p id="query-message-text"></p>
+        <ul id="approval-details" hidden></ul>
+      </div>
+
+      <section class="card" aria-labelledby="results-title">
+        <div class="results-heading">
+          <h2 id="results-title">查詢結果</h2>
+          <span class="meta" id="result-count" aria-live="polite"></span>
+        </div>
+        <div class="table-scroll" role="region" aria-label="採購單列表" tabindex="0">
+          <table aria-labelledby="results-title">
+            <colgroup><col class="check"><col style="width:21%"><col style="width:25%"><col style="width:16%"><col style="width:18%"><col></colgroup>
+            <thead><tr>
+              <th scope="col"><input id="select-all" type="checkbox" aria-label="全選查詢結果"></th>
+              <th scope="col">採購單號</th><th scope="col">供應商名稱</th><th scope="col">採購日期</th>
+              <th scope="col" class="number">採購總金額</th><th scope="col">單據狀態</th>
+            </tr></thead>
+            <tbody id="results"></tbody>
+          </table>
+        </div>
+        <div id="no-results" class="empty" hidden><h2>查無符合條件的採購單</h2><p>請調整查詢條件後重新查詢。</p></div>
+      </section>
+    </main>
+
+    <main id="edit-screen" hidden>
+      <div><h1 tabindex="-1">編輯採購單</h1></div>
+      <section class="card summary" aria-labelledby="summary-title">
+        <div class="summary-heading"><h2 id="summary-title">單據摘要</h2></div>
+        <div class="grid">
+          <dl><dt>採購單號 · 唯讀</dt><dd id="edit-number"></dd></dl>
+          <dl><dt>單據狀態 · 唯讀</dt><dd id="edit-status"></dd></dl>
+          <dl><dt>採購總金額（TWD） · 唯讀</dt><dd id="edit-total"></dd></dl>
+        </div>
+      </section>
+
+      <div class="message notice" id="edit-limited" hidden>示範暫緩儲存此單據。已核准與已作廢的修改規則待確認。</div>
+      <p id="edit-message" class="message" data-kind="error" role="alert" hidden></p>
+
+      <form id="edit-form" novalidate>
+        <section class="card edit-fields" aria-labelledby="edit-fields-title">
+          <h2 id="edit-fields-title">基本資料</h2>
+          <div class="grid">
+            <div class="field">
+              <label for="e-supplier">供應商 *</label>
+              <select id="e-supplier" required aria-describedby="supplier-error"><option value="">請選擇供應商</option></select>
+              <span id="supplier-error" class="error"></span>
+            </div>
+            <div class="field">
+              <label for="e-date">採購日期 *</label>
+              <input id="e-date" type="date" required aria-describedby="date-error">
+              <span id="date-error" class="error"></span>
+            </div>
+            <div class="field">
+              <label for="e-delivery">預計交貨日</label>
+              <input id="e-delivery" type="date" aria-describedby="delivery-error">
+              <span id="delivery-error" class="error"></span>
+            </div>
+          </div>
+          <div class="field"><label for="e-note">備註</label><textarea id="e-note" rows="3"></textarea></div>
+          <p class="hint">* 為必填欄位</p>
+        </section>
+        <div class="actions edit-actions">
+          <button class="btn primary" type="submit" id="save">儲存</button>
+          <button class="btn" id="cancel" type="button">取消</button>
+        </div>
+      </form>
+    </main>
+  </div>
+  <script>
+    // 合成資料依 output/doc/codex 的需求整理表第 4 節。SA 取圖使用重設後的查詢頁及第一筆編輯頁。
+    const suppliers = new Map([
+      ["SUP-001", "晨光辦公用品股份有限公司"],
+      ["SUP-002", "禾田資訊科技有限公司"],
+      ["SUP-003", "青禾包裝材料有限公司"],
+      ["SUP-004", "立達精密工業股份有限公司"]
+    ]);
+    const statuses = new Map([
+      ["draft", "草稿"], ["pending", "待審核"], ["approved", "已核准"], ["void", "已作廢"]
+    ]);
+    const initialOrders = [
+      ["PO-20261228-001", "SUP-001", "2026-12-28", 48600, "pending", "2027-01-05", "行政部門年度影印紙與碳粉匣補充，請於上班時段送達。"],
+      ["PO-20261227-002", "SUP-002", "2026-12-27", 126000, "approved"],
+      ["PO-20261225-003", "SUP-003", "2026-12-25", 18900, "draft"],
+      ["PO-20261222-004", "SUP-004", "2026-12-22", 84500, "pending"],
+      ["PO-20261218-005", "SUP-002", "2026-12-18", 64800, "approved"],
+      ["PO-20261210-006", "SUP-001", "2026-12-10", 12300, "void"]
+    ];
+    const initialQuery = { number: "", supplier: "", start: "2026-12-01", end: "2026-12-31", status: "" };
+    const $ = id => document.getElementById(id);
+    const selected = new Set();
+    const editFields = ["e-supplier", "e-date", "e-delivery", "e-note"];
+    const validationFields = [["e-supplier", "supplier-error"], ["e-date", "date-error"], ["e-delivery", "delivery-error"]];
+    const amount = value => "NT$ " + value.toLocaleString("zh-TW");
+    let orders, appliedQuery, visibleOrders, editingNumber;
+    for (const [code, name] of suppliers) {
+      $("q-supplier").add(new Option(name, code));
+      $("e-supplier").add(new Option(name, code));
+    }
+    for (const [code, name] of statuses) $("q-status").add(new Option(name, code));
+
+    function showScreen(name, focus = true) {
+      $("query-screen").hidden = name !== "query";
+      $("edit-screen").hidden = name !== "edit";
+      if (focus) $(name + "-screen").querySelector("h1").focus();
+    }
+
+    function message(text = "", kind = "", approvals = []) {
+      $("query-message").hidden = !text;
+      $("query-message").dataset.kind = kind;
+      $("query-message-text").textContent = text;
+      $("approval-details").hidden = !approvals.length;
+      $("approval-details").replaceChildren(...approvals.map(order => {
+        const entry = document.createElement("li");
+        entry.textContent = order.number + " · " + order.approvedBy + " · " + order.approvedAt;
+        return entry;
+      }));
+    }
+
+    function setError(control, error, text) {
+      $(error).textContent = text;
+      if (text) $(control).setAttribute("aria-invalid", "true");
+      else $(control).removeAttribute("aria-invalid");
+    }
+
+    function clearDateError() {
+      setError("q-start", "q-date-error", "");
+      $("q-end").removeAttribute("aria-invalid");
+    }
+
+    function syncSelection() {
+      const total = visibleOrders.length;
+      $("select-all").disabled = !total;
+      $("select-all").checked = total > 0 && selected.size === total;
+      $("select-all").indeterminate = selected.size > 0 && selected.size < total;
+    }
+
+    function renderResults() {
+      const { number, supplier, start, end, status } = appliedQuery;
+      visibleOrders = orders.filter(order =>
+        order.number.toUpperCase().includes(number) &&
+        (!supplier || order.supplier === supplier) &&
+        (!start || order.date >= start) &&
+        (!end || order.date <= end) &&
+        (!status || order.status === status)
+      );
+      selected.clear();
+      const rows = visibleOrders.map(order => {
+        const row = document.createElement("tr");
+        const check = document.createElement("input");
+        check.type = "checkbox";
+        check.setAttribute("aria-label", "勾選 " + order.number);
+        check.addEventListener("change", () => {
+          if (check.checked) selected.add(order.number);
+          else selected.delete(order.number);
+          syncSelection();
+        });
+        row.insertCell().append(check);
+
+        const link = document.createElement("button");
+        link.type = "button";
+        link.className = "record-link";
+        link.textContent = order.number;
+        link.addEventListener("click", () => openOrder(order));
+        row.insertCell().append(link);
+        row.insertCell().textContent = suppliers.get(order.supplier);
+        row.insertCell().textContent = order.date.replaceAll("-", "/");
+
+        const total = row.insertCell();
+        total.className = "number";
+        total.textContent = amount(order.total);
+        const tag = document.createElement("span");
+        tag.className = "tag " + order.status;
+        tag.textContent = statuses.get(order.status);
+        row.insertCell().append(tag);
+        return row;
+      });
+      $("results").replaceChildren(...rows);
+      $("result-count").textContent = "共 " + rows.length + " 筆";
+      $("no-results").hidden = rows.length > 0;
+      syncSelection();
+    }
+
+    $("query-form").addEventListener("submit", event => {
+      event.preventDefault();
+      message();
+      clearDateError();
+      const input = Object.fromEntries(Object.keys(initialQuery).map(key => [key, $("q-" + key).value]));
+      if ($("q-start").validity.badInput || $("q-end").validity.badInput ||
+          (input.start && input.end && input.start > input.end)) {
+        setError("q-start", "q-date-error", "請確認起迄日期，採購起日不可晚於迄日。");
+        $("q-end").setAttribute("aria-invalid", "true");
+        $("q-start").focus();
+        return;
+      }
+      appliedQuery = { ...input, number: input.number.trim().toUpperCase() };
+      renderResults();
+    });
+
+    $("select-all").addEventListener("change", event => {
+      const checked = event.target.checked;
+      selected.clear();
+      if (checked) visibleOrders.forEach(order => selected.add(order.number));
+      $("results").querySelectorAll("input").forEach(control => { control.checked = checked; });
+      syncSelection();
+    });
+
+    $("approve").addEventListener("click", () => {
+      if ($("demo-role").value !== "manager") {
+        message("批次核准由採購主管執行。", "error");
+        return;
+      }
+      const batch = visibleOrders.filter(order => selected.has(order.number));
+      if (!batch.length) {
+        message("請至少勾選一張採購單。", "error");
+        return;
+      }
+      const invalid = batch.filter(order => order.status !== "pending");
+      if (invalid.length) {
+        message("僅待審核單據可核准。下列單據狀態不符：" +
+          invalid.map(order => order.number + "（" + statuses.get(order.status) + "）").join("、"), "error");
+        return;
+      }
+      const approvedAt = new Date().toISOString();
+      for (const order of batch) {
+        Object.assign(order, { status: "approved", approvedBy: "DEMO-MANAGER", approvedAt });
+      }
+      renderResults();
+      message("已核准 " + batch.length + " 張採購單。", "success", batch);
+    });
+
+    function openOrder(order) {
+      editingNumber = order.number;
+      $("edit-number").textContent = order.number;
+      $("edit-status").textContent = statuses.get(order.status);
+      $("edit-total").textContent = amount(order.total);
+      const values = [order.supplier, order.date, order.delivery, order.remark];
+      const limited = order.status === "approved" || order.status === "void";
+      editFields.forEach((id, index) => {
+        $(id).value = values[index];
+        $(id).disabled = limited;
+      });
+      for (const [control, error] of validationFields) setError(control, error, "");
+      $("edit-message").hidden = true;
+      $("edit-limited").hidden = !limited;
+      $("save").disabled = limited;
+      showScreen("edit");
+    }
+
+    $("edit-form").addEventListener("submit", event => {
+      event.preventDefault();
+      const order = orders.find(item => item.number === editingNumber);
+      if (!order || order.status === "approved" || order.status === "void") return;
+      const [supplier, date, delivery, remark] = editFields.map(id => $(id).value);
+      const errors = [
+        suppliers.has(supplier) ? "" : "請選擇供應商。",
+        date ? "" : "請填寫有效的採購日期。",
+        $("e-delivery").validity.badInput || (delivery && date && delivery < date)
+          ? "請填寫有效的預計交貨日，且不得早於採購日期。" : ""
+      ];
+      validationFields.forEach(([control, error], index) => setError(control, error, errors[index]));
+      const firstError = errors.findIndex(Boolean);
+      $("edit-message").hidden = firstError < 0;
+      if (firstError >= 0) {
+        $("edit-message").textContent = "請修正標示欄位後再儲存。";
+        $(validationFields[firstError][0]).focus();
+        return;
+      }
+      Object.assign(order, { supplier, date, delivery, remark });
+      editingNumber = null;
+      renderResults();
+      message("採購單 " + order.number + " 儲存成功。", "success");
+      showScreen("query");
+    });
+
+    function cancelEdit() {
+      if (editingNumber === null) return;
+      const number = editingNumber;
+      editingNumber = null;
+      showScreen("query", false);
+      const entry = [...$("results").querySelectorAll(".record-link")].find(button => button.textContent === number);
+      entry?.focus();
+    }
+
+    function reset(focus = true) {
+      orders = initialOrders.map(([number, supplier, date, total, status, delivery = "", remark = ""]) =>
+        ({ number, supplier, date, total, status, delivery, remark })
+      );
+      editingNumber = null;
+      appliedQuery = { ...initialQuery };
+      for (const [key, value] of Object.entries(initialQuery)) $("q-" + key).value = value;
+      $("demo-role").value = "manager";
+      clearDateError();
+      message();
+      renderResults();
+      showScreen("query", focus);
+    }
+
+    $("cancel").addEventListener("click", cancelEdit);
+    $("nav-query").addEventListener("click", () => {
+      if (editingNumber === null) showScreen("query");
+      else cancelEdit();
+    });
+    $("reset").addEventListener("click", () => reset());
+    $("demo-role").addEventListener("change", () => message());
+    reset(false);
+  </script>
+</body>
+</html>
